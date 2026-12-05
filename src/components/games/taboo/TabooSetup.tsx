@@ -500,25 +500,29 @@ export default function TabooSetup({ onStart }: TabooSetupProps) {
 
         const value = rawCard as Record<string, unknown>;
         const word = String(value.word ?? value.keyword ?? "").trim();
-        const forbiddenWords = Array.isArray(value.forbiddenWords)
+        const rawForbiddenWords = value.forbiddenWords ?? value.forbiddenwords;
+        const forbiddenWords = Array.isArray(rawForbiddenWords)
           ? [
               ...new Set(
-                value.forbiddenWords
+                rawForbiddenWords
                   .map((item) => String(item).trim())
                   .filter(Boolean),
               ),
             ]
-          : typeof value.forbiddenWords === "string"
+          : typeof rawForbiddenWords === "string"
             ? [
                 ...new Set(
-                  value.forbiddenWords
+                  rawForbiddenWords
                     .split(",")
                     .map((item) => item.trim())
                     .filter(Boolean),
                 ),
               ]
             : [];
-        const difficulty = value.difficulty;
+        const difficulty =
+          typeof value.difficulty === "string"
+            ? value.difficulty.trim().toLowerCase()
+            : "";
 
         if (!word || forbiddenWords.length < 3 || forbiddenWords.length > 6) {
           throw new Error(
@@ -534,7 +538,9 @@ export default function TabooSetup({ onStart }: TabooSetupProps) {
           id:
             typeof value.id === "string" && value.id.trim()
               ? value.id.trim()
-              : `custom-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 7)}`,
+              : typeof value.id === "number"
+                ? String(value.id)
+                : `custom-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 7)}`,
           word,
           forbiddenWords,
           category: String(value.category ?? "Tự tạo").trim() || "Tự tạo",
